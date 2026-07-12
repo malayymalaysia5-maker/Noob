@@ -1,0 +1,207 @@
+-- 1. Load the Fluent Library
+local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+
+-- 2. Create the Main Window
+local Window = Fluent:CreateWindow({
+    Title = "Neon Hub",
+    SubTitle = "v1.0 - Cyberpunk Edition",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(580, 460),
+    Acrylic = false, 
+    Theme = "AMOLED", 
+    MinimizeKey = Enum.KeyCode.LeftControl,
+    Search = true
+})
+
+-- CUSTOM NEON COLOR INJECTION
+local function ApplyNeonEffect()
+    pcall(function()
+        local Gui = game:GetService("CoreGui"):FindFirstChild("Fluent") or game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui"):FindFirstChild("Fluent")
+        if Gui then
+            for _, v in pairs(Gui:GetDescendants()) do
+                if v:IsA("TextLabel") and (v.Name == "Title" or v.Name == "SubTitle") then
+                    v.TextColor3 = Color3.fromRGB(0, 255, 255) -- Neon Cyan
+                end
+                if v:IsA("Frame") and v.Name == "Accent" then
+                    v.BackgroundColor3 = Color3.fromRGB(255, 0, 127) -- Neon Magenta
+                end
+            end
+        end
+    end)
+end
+
+-- 3. Create Sidebar Tabs
+local Tabs = {
+    Main = Window:AddTab({ Title = "⚡ Main", Icon = "zap" }),
+    Player = Window:AddTab({ Title = "👤 Player", Icon = "user" }),
+    Combat = Window:AddTab({ Title = "⚔️ Combat", Icon = "crosshair" }),
+    Visuals = Window:AddTab({ Title = "👁️ Visuals", Icon = "eye" }),
+    Settings = Window:AddTab({ Title = "⚙️ Settings", Icon = "settings" })
+}
+
+-- =================================================================
+-- TAB: MAIN (Automation Features)
+-- =================================================================
+Tabs.Main:AddParagraph({
+    Title = "Automation Systems",
+    Content = "Enable automated task managers and farming routines."
+})
+
+Tabs.Main:AddToggle("AutoFarmToggle", {
+    Title = "Auto Farm",
+    Description = "Automatically cycle through objectives or tasks",
+    Default = false,
+    Callback = function(Value)
+        _G.AutoFarm = Value
+        print("Auto Farm set to:", Value)
+    end
+})
+
+-- =================================================================
+-- TAB: PLAYER (Movement & Mobility)
+-- =================================================================
+Tabs.Player:AddParagraph({
+    Title = "Character Attributes",
+    Content = "Modify physical parameters and mobility capabilities."
+})
+
+Tabs.Player:AddSlider("WalkSpeedSlider", {
+    Title = "WalkSpeed",
+    Description = "Adjust default ground movement velocity",
+    Default = 16,
+    Min = 16,
+    Max = 200,
+    Rounding = 0,
+    Callback = function(Value)
+        pcall(function()
+            game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+        end)
+    end
+})
+
+Tabs.Player:AddToggle("FlyToggle", {
+    Title = "Enable Fly",
+    Description = "Toggle aerial flight mechanics",
+    Default = false,
+    Callback = function(Value)
+        _G.Flying = Value
+        print("Fly Mode set to:", Value)
+    end
+})
+
+Tabs.Player:AddSlider("FlySpeedSlider", {
+    Title = "Fly Speed",
+    Description = "Adjust the speed multiplier while flying",
+    Default = 10,
+    Min = 1,
+    Max = 100,
+    Rounding = 0,
+    Callback = function(Value)
+        _G.FlySpeed = Value
+        print("Fly Speed set to:", Value)
+    end
+})
+
+Tabs.Player:AddButton({
+    Title = "Reset Character",
+    Description = "Instantly respawn if stuck inside components",
+    Callback = function()
+        pcall(function()
+            game.Players.LocalPlayer.Character:BreakJoints()
+        end)
+    end
+})
+
+-- =================================================================
+-- TAB: COMBAT (Engagements & Range)
+-- =================================================================
+Tabs.Combat:AddParagraph({
+    Title = "Combat Tuning",
+    Content = "Optimize offensive parameters and targeting thresholds."
+})
+
+Tabs.Combat:AddToggle("KillAuraToggle", {
+    Title = "Kill Aura",
+    Description = "Automatically attack valid entities within proximity",
+    Default = false,
+    Callback = function(Value)
+        _G.KillAura = Value
+        print("Kill Aura set to:", Value)
+    end
+})
+
+Tabs.Combat:AddSlider("KillAuraRangeSlider", {
+    Title = "Kill Aura Range",
+    Description = "Set maximum activation radius for Kill Aura",
+    Default = 10,
+    Min = 5,
+    Max = 100,
+    Rounding = 0,
+    Callback = function(Value)
+        _G.KillAuraRange = Value
+        print("Kill Aura Range set to:", Value)
+    end
+})
+
+Tabs.Combat:AddSlider("HitboxSizeSlider", {
+    Title = "Hitbox Expander Size",
+    Description = "Scale up enemy target bound vectors",
+    Default = 2,
+    Min = 2,
+    Max = 50,
+    Rounding = 0,
+    Callback = function(Value)
+        _G.HitboxSize = Value
+        print("Hitbox Radius set to:", Value)
+    end
+})
+
+-- =================================================================
+-- TAB: VISUALS (Graphic Overrides)
+-- =================================================================
+Tabs.Visuals:AddToggle("NeonESP", {
+    Title = "Enable Custom Shader Effect", 
+    Default = false,
+    Callback = function(Value)
+        print("Shader Status:", Value)
+    end
+})
+
+Tabs.Visuals:AddColorpicker("NeonColor", {
+    Title = "Custom Theme Color",
+    Default = Color3.fromRGB(0, 255, 255),
+    Callback = function(Value)
+        print("Theme Color updated to:", Value)
+    end
+})
+
+Tabs.Visuals:AddDropdown("GraphicMode", {
+    Title = "Lighting Style",
+    Values = {"Default", "Cyberpunk Glow", "Low Quality (FPS Boost)"},
+    CurrentValue = "Default",
+    Callback = function(Value)
+        local Lighting = game:GetService("Lighting")
+        if Value == "Cyberpunk Glow" then
+            Lighting.GlobalShadows = true
+        elseif Value == "Low Quality (FPS Boost)" then
+            Lighting.GlobalShadows = false
+        end
+    end
+})
+
+-- =================================================================
+-- TAB: SETTINGS & TERMINATION
+-- =================================================================
+Tabs.Settings:AddButton({
+    Title = "Unload UI",
+    Description = "Safely close and clear the hub interface",
+    Callback = function()
+        Window:Destroy()
+    end
+})
+
+-- Execute UI color overlays
+task.spawn(ApplyNeonEffect)
+
+-- Focus primary navigation tab by default
+Window:SelectTab(1)
